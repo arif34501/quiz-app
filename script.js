@@ -1,21 +1,21 @@
 const questions = [
   {
-    category: "GENERAL KNOWLEDGE",
-    question: "What is the capital of Bangladesh?",
-    options: ["Chittagong", "Dhaka", "Khulna", "Rajshahi"],
+    category: "সাধারণ জ্ঞান",
+    question: "বাংলাদেশের রাজধানীর নাম কী?",
+    options: ["চট্টগ্রাম", "ঢাকা", "খুলনা", "রাজশাহী"],
     answer: 1,
-    explanation: "Dhaka is the capital city of Bangladesh."
+    explanation: "ঢাকা বাংলাদেশের রাজধানী।"
   },
   {
-    category: "SCIENCE",
-    question: "Which planet is known as the Red Planet?",
+    category: "বিজ্ঞান",
+    question: "কোন গ্রহকে লাল গ্রহ বলা হয়?",
     options: ["Venus", "Jupiter", "Mars", "Saturn"],
     answer: 2,
-    explanation: "Mars is called the Red Planet because of its reddish appearance."
+    explanation: "Mars গ্রহের পৃষ্ঠ লালচে হওয়ায় একে লাল গ্রহ বলা হয়।"
   },
   {
-    category: "TECHNOLOGY",
-    question: "What does HTML stand for?",
+    category: "প্রযুক্তি",
+    question: "HTML-এর পূর্ণরূপ কী?",
     options: [
       "Hyper Text Markup Language",
       "High Text Machine Language",
@@ -23,25 +23,25 @@ const questions = [
       "Home Tool Markup Language"
     ],
     answer: 0,
-    explanation: "HTML stands for Hyper Text Markup Language."
+    explanation: "HTML-এর পূর্ণরূপ Hyper Text Markup Language।"
   },
   {
-    category: "MATHEMATICS",
-    question: "What is 15 × 4?",
-    options: ["45", "50", "60", "65"],
+    category: "গণিত",
+    question: "১৫ × ৪ = কত?",
+    options: ["৪৫", "৫০", "৬০", "৬৫"],
     answer: 2,
-    explanation: "15 multiplied by 4 equals 60."
+    explanation: "১৫-কে ৪ দিয়ে গুণ করলে ফলাফল হয় ৬০।"
   },
   {
-    category: "ENGLISH",
-    question: "What is the opposite of 'Ancient'?",
+    category: "ইংরেজি ভাষা",
+    question: "'Ancient' শব্দের বিপরীত শব্দ কোনটি?",
     options: ["Old", "Modern", "Historic", "Past"],
     answer: 1,
-    explanation: "Modern is the opposite of Ancient."
+    explanation: "'Ancient' অর্থ প্রাচীন এবং 'Modern' অর্থ আধুনিক। তাই Modern হলো Ancient-এর বিপরীত শব্দ।"
   },
   {
-    category: "GEOGRAPHY",
-    question: "Which is the largest ocean in the world?",
+    category: "ভূগোল",
+    question: "পৃথিবীর বৃহত্তম মহাসাগর কোনটি?",
     options: [
       "Atlantic Ocean",
       "Indian Ocean",
@@ -49,11 +49,11 @@ const questions = [
       "Pacific Ocean"
     ],
     answer: 3,
-    explanation: "The Pacific Ocean is the largest ocean on Earth."
+    explanation: "Pacific Ocean পৃথিবীর বৃহত্তম মহাসাগর।"
   },
   {
-    category: "COMPUTER",
-    question: "Who is known as the father of computers?",
+    category: "কম্পিউটার",
+    question: "কম্পিউটারের জনক বলা হয় কাকে?",
     options: [
       "Alan Turing",
       "Charles Babbage",
@@ -61,60 +61,65 @@ const questions = [
       "Steve Jobs"
     ],
     answer: 1,
-    explanation: "Charles Babbage is widely known as the father of computers."
+    explanation: "Charles Babbage-কে কম্পিউটারের জনক বলা হয়।"
   },
   {
-    category: "SCIENCE",
-    question: "What is the chemical formula of water?",
+    category: "বিজ্ঞান",
+    question: "পানির রাসায়নিক সংকেত কোনটি?",
     options: ["CO2", "O2", "H2O", "NaCl"],
     answer: 2,
-    explanation: "Water consists of two hydrogen atoms and one oxygen atom."
+    explanation: "পানি দুটি Hydrogen পরমাণু এবং একটি Oxygen পরমাণু দিয়ে গঠিত। তাই এর সংকেত H2O।"
   },
   {
-    category: "HISTORY",
-    question: "In which year did Bangladesh become independent?",
-    options: ["1947", "1952", "1971", "1975"],
+    category: "বাংলাদেশের ইতিহাস",
+    question: "বাংলাদেশ কত সালে স্বাধীনতা অর্জন করে?",
+    options: ["১৯৪৭", "১৯৫২", "১৯৭১", "১৯৭৫"],
     answer: 2,
-    explanation: "Bangladesh achieved independence in 1971."
+    explanation: "১৯৭১ সালে মহান মুক্তিযুদ্ধের মাধ্যমে বাংলাদেশ স্বাধীনতা অর্জন করে।"
   },
   {
-    category: "MATHEMATICS",
-    question: "What is the square root of 144?",
-    options: ["10", "11", "12", "14"],
+    category: "গণিত",
+    question: "১৪৪-এর বর্গমূল কত?",
+    options: ["১০", "১১", "১২", "১৪"],
     answer: 2,
-    explanation: "12 multiplied by 12 equals 144."
+    explanation: "১২ × ১২ = ১৪৪। তাই ১৪৪-এর বর্গমূল ১২।"
   },
   {
-    category: "TECHNOLOGY",
-    question: "Which language is primarily used to style web pages?",
+    category: "প্রযুক্তি",
+    question: "ওয়েব পেজের ডিজাইন বা স্টাইল তৈরি করতে কোন ভাষা ব্যবহার করা হয়?",
     options: ["HTML", "CSS", "Python", "SQL"],
     answer: 1,
-    explanation: "CSS is used to style and design web pages."
+    explanation: "CSS ব্যবহার করে ওয়েব পেজের রং, আকার, ডিজাইন ও লেআউট তৈরি করা হয়।"
   },
   {
-    category: "GENERAL KNOWLEDGE",
-    question: "How many continents are there in the world?",
-    options: ["5", "6", "7", "8"],
+    category: "সাধারণ জ্ঞান",
+    question: "পৃথিবীতে মহাদেশ কয়টি?",
+    options: ["৫টি", "৬টি", "৭টি", "৮টি"],
     answer: 2,
-    explanation: "There are seven continents on Earth."
+    explanation: "পৃথিবীতে মোট ৭টি মহাদেশ রয়েছে।"
   },
   {
-    category: "SCIENCE",
-    question: "Which gas do plants absorb during photosynthesis?",
-    options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+    category: "বিজ্ঞান",
+    question: "সালোকসংশ্লেষণের সময় উদ্ভিদ কোন গ্যাস গ্রহণ করে?",
+    options: [
+      "অক্সিজেন",
+      "নাইট্রোজেন",
+      "কার্বন ডাই-অক্সাইড",
+      "হাইড্রোজেন"
+    ],
     answer: 2,
-    explanation: "Plants absorb carbon dioxide during photosynthesis."
+    explanation: "সালোকসংশ্লেষণের সময় উদ্ভিদ বায়ু থেকে কার্বন ডাই-অক্সাইড গ্রহণ করে।"
   },
   {
-    category: "ENGLISH",
-    question: "What is the plural form of 'Child'?",
+    category: "ইংরেজি ভাষা",
+    question: "'Child' শব্দের বহুবচন কোনটি?",
     options: ["Childs", "Children", "Childes", "Childrens"],
     answer: 1,
-    explanation: "The correct plural form of Child is Children."
+    explanation: "'Child' শব্দের সঠিক বহুবচন হলো 'Children'।"
   },
   {
-    category: "COMPUTER",
-    question: "What does CPU stand for?",
+    category: "কম্পিউটার",
+    question: "CPU-এর পূর্ণরূপ কী?",
     options: [
       "Central Processing Unit",
       "Computer Personal Unit",
@@ -122,7 +127,7 @@ const questions = [
       "Control Processing User"
     ],
     answer: 0,
-    explanation: "CPU stands for Central Processing Unit."
+    explanation: "CPU-এর পূর্ণরূপ Central Processing Unit। এটি কম্পিউটারের গুরুত্বপূর্ণ প্রক্রিয়াকরণ অংশ।"
   }
 ];
 
@@ -156,6 +161,15 @@ let timerInterval = null;
 let selected = false;
 let userAnswers = [];
 
+// বাংলা সংখ্যা
+function toBanglaNumber(number) {
+  const banglaDigits = "০১২৩৪৫৬৭৮৯";
+
+  return String(number).replace(/[0-9]/g, digit => {
+    return banglaDigits[digit];
+  });
+}
+
 // Show selected screen
 function showScreen(screenId) {
   screens.forEach(screen => {
@@ -185,7 +199,7 @@ function getBestScore() {
 
 // Update best score display
 function updateBestScore() {
-  const best = getBestScore();
+  const best = toBanglaNumber(getBestScore());
 
   document.getElementById("welcome-best").textContent = best;
   document.getElementById("result-best").textContent = best;
@@ -218,12 +232,12 @@ function loadQuestion() {
   category.textContent = question.category;
 
   questionNumber.textContent =
-    `QUESTION ${currentQuestion + 1} OF ${totalQuestions}`;
+    `প্রশ্ন ${toBanglaNumber(currentQuestion + 1)} / ${toBanglaNumber(totalQuestions)}`;
 
   const progress = (currentQuestion / totalQuestions) * 100;
 
   progressFill.style.width = `${progress}%`;
-  progressPercent.textContent = `${Math.round(progress)}%`;
+  progressPercent.textContent = `${toBanglaNumber(Math.round(progress))}%`;
 
   feedback.textContent = "";
   feedback.className = "feedback";
@@ -232,10 +246,10 @@ function loadQuestion() {
 
   nextBtn.textContent =
     currentQuestion === totalQuestions - 1
-      ? "See Results →"
-      : "Next Question →";
+      ? "ফলাফল দেখুন →"
+      : "পরের প্রশ্ন →";
 
-  timerDisplay.textContent = timeLeft;
+  timerDisplay.textContent = toBanglaNumber(timeLeft);
   document.querySelector(".timer").classList.remove("warning");
 
   // Generate answer buttons
@@ -246,12 +260,15 @@ function loadQuestion() {
 
     button.className = "option-btn";
 
-    button.innerHTML = `
-      <span class="option-letter">
-        ${String.fromCharCode(65 + index)}
-      </span>
-      <span>${option}</span>
-    `;
+    const letter = document.createElement("span");
+    letter.className = "option-letter";
+    letter.textContent = String.fromCharCode(65 + index);
+
+    const optionText = document.createElement("span");
+    optionText.textContent = option;
+
+    button.appendChild(letter);
+    button.appendChild(optionText);
 
     button.addEventListener("click", () => {
       selectAnswer(index);
@@ -268,7 +285,7 @@ function startTimer() {
   timerInterval = setInterval(() => {
     timeLeft--;
 
-    timerDisplay.textContent = timeLeft;
+    timerDisplay.textContent = toBanglaNumber(timeLeft);
 
     if (timeLeft <= 5) {
       document.querySelector(".timer").classList.add("warning");
@@ -295,16 +312,18 @@ function selectAnswer(selectedIndex) {
 
   if (isCorrect) {
     score++;
-    feedback.textContent = "Correct! Well done.";
+    feedback.textContent = "সঠিক উত্তর! খুব ভালো।";
     feedback.classList.add("correct-text");
+
   } else if (selectedIndex === -1) {
     feedback.textContent =
-      `Time is up! Correct answer: ${question.options[question.answer]}`;
+      `সময় শেষ! সঠিক উত্তর: ${question.options[question.answer]}`;
 
     feedback.classList.add("wrong-text");
+
   } else {
     feedback.textContent =
-      `Incorrect! Correct answer: ${question.options[question.answer]}`;
+      `ভুল উত্তর! সঠিক উত্তর: ${question.options[question.answer]}`;
 
     feedback.classList.add("wrong-text");
   }
@@ -364,32 +383,41 @@ function showResult() {
     localStorage.setItem("quizBestScore", best);
   }
 
-  document.getElementById("final-score").textContent = score;
-  document.getElementById("score-total").textContent = `/ ${totalQuestions}`;
+  document.getElementById("final-score").textContent =
+    toBanglaNumber(score);
 
-  document.getElementById("correct-count").textContent = score;
-  document.getElementById("wrong-count").textContent = wrong;
-  document.getElementById("final-percent").textContent = `${percentage}%`;
+  document.getElementById("score-total").textContent =
+    `/ ${toBanglaNumber(totalQuestions)}`;
 
-  document.getElementById("result-best").textContent = best;
+  document.getElementById("correct-count").textContent =
+    toBanglaNumber(score);
+
+  document.getElementById("wrong-count").textContent =
+    toBanglaNumber(wrong);
+
+  document.getElementById("final-percent").textContent =
+    `${toBanglaNumber(percentage)}%`;
+
+  document.getElementById("result-best").textContent =
+    toBanglaNumber(best);
 
   document.getElementById("result-icon").textContent =
     percentage >= 80 ? "★" : percentage >= 50 ? "✓" : "↻";
 
   document.getElementById("result-title").textContent =
-    percentage >= 80 ? "Excellent!" :
-    percentage >= 50 ? "Good Job!" :
-    "Keep Practicing!";
+    percentage >= 80 ? "অসাধারণ!" :
+    percentage >= 50 ? "ভালো করেছেন!" :
+    "আরও অনুশীলন করুন!";
 
   document.getElementById("result-message").textContent =
-    percentage >= 80 ? "Outstanding performance. Keep it up!" :
-    percentage >= 50 ? "Nice effort! You are making progress." :
-    "Don't give up. Learn and try again!";
+    percentage >= 80 ? "চমৎকার ফলাফল! এভাবেই এগিয়ে যান।" :
+    percentage >= 50 ? "ভালো চেষ্টা! আপনি ধীরে ধীরে উন্নতি করছেন।" :
+    "হাল ছাড়বেন না। শিখুন এবং আবার চেষ্টা করুন।";
 
   updateBestScore();
 
   progressFill.style.width = "100%";
-  progressPercent.textContent = "100%";
+  progressPercent.textContent = "১০০%";
 }
 
 // Review Answers
@@ -408,7 +436,7 @@ function showReview() {
 
     const userAnswer =
       item.selectedAnswer === -1
-        ? "Time ran out"
+        ? "সময় শেষ"
         : item.options[item.selectedAnswer];
 
     const reviewItem = document.createElement("div");
@@ -421,24 +449,24 @@ function showReview() {
       <span class="review-status" style="color: ${
         isCorrect ? "#24c78b" : "#f06464"
       }">
-        ${isCorrect ? "CORRECT" : "INCORRECT"}
+        ${isCorrect ? "সঠিক উত্তর" : "ভুল উত্তর"}
       </span>
 
-      <h3>${index + 1}. ${item.question}</h3>
+      <h3>${toBanglaNumber(index + 1)}. ${item.question}</h3>
 
       <p>
-        Your Answer:
+        আপনার উত্তর:
         <span class="${userClass}">${userAnswer}</span>
       </p>
 
       <p>
-        Correct Answer:
+        সঠিক উত্তর:
         <span class="correct-answer">
           ${item.options[item.correctAnswer]}
         </span>
       </p>
 
-      <p>Explanation: ${item.explanation}</p>
+      <p>ব্যাখ্যা: ${item.explanation}</p>
     `;
 
     reviewList.appendChild(reviewItem);
@@ -461,6 +489,7 @@ reviewHomeBtn.addEventListener("click", () => {
 });
 
 // Initial Setup
-document.getElementById("total-questions").textContent = totalQuestions;
+document.getElementById("total-questions").textContent =
+  toBanglaNumber(totalQuestions);
 
 updateBestScore();
