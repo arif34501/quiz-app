@@ -1,4 +1,8 @@
-const questions = [
+// =====================================
+// MY QUIZ - QUESTION DATABASE
+// =====================================
+
+const defaultQuestions = [
   {
     category: "সাধারণ জ্ঞান",
     question: "বাংলাদেশের রাজধানীর নাম কী?",
@@ -37,7 +41,7 @@ const questions = [
     question: "'Ancient' শব্দের বিপরীত শব্দ কোনটি?",
     options: ["Old", "Modern", "Historic", "Past"],
     answer: 1,
-    explanation: "'Ancient' অর্থ প্রাচীন এবং 'Modern' অর্থ আধুনিক। তাই Modern হলো Ancient-এর বিপরীত শব্দ।"
+    explanation: "'Ancient' অর্থ প্রাচীন এবং 'Modern' অর্থ আধুনিক।"
   },
   {
     category: "ভূগোল",
@@ -68,7 +72,7 @@ const questions = [
     question: "পানির রাসায়নিক সংকেত কোনটি?",
     options: ["CO2", "O2", "H2O", "NaCl"],
     answer: 2,
-    explanation: "পানি দুটি Hydrogen পরমাণু এবং একটি Oxygen পরমাণু দিয়ে গঠিত। তাই এর সংকেত H2O।"
+    explanation: "পানির রাসায়নিক সংকেত H2O।"
   },
   {
     category: "বাংলাদেশের ইতিহাস",
@@ -82,7 +86,7 @@ const questions = [
     question: "১৪৪-এর বর্গমূল কত?",
     options: ["১০", "১১", "১২", "১৪"],
     answer: 2,
-    explanation: "১২ × ১২ = ১৪৪। তাই ১৪৪-এর বর্গমূল ১২।"
+    explanation: "১২ × ১২ = ১৪৪।"
   },
   {
     category: "প্রযুক্তি",
@@ -108,7 +112,7 @@ const questions = [
       "হাইড্রোজেন"
     ],
     answer: 2,
-    explanation: "সালোকসংশ্লেষণের সময় উদ্ভিদ বায়ু থেকে কার্বন ডাই-অক্সাইড গ্রহণ করে।"
+    explanation: "সালোকসংশ্লেষণের সময় উদ্ভিদ কার্বন ডাই-অক্সাইড গ্রহণ করে।"
   },
   {
     category: "ইংরেজি ভাষা",
@@ -127,21 +131,78 @@ const questions = [
       "Control Processing User"
     ],
     answer: 0,
-    explanation: "CPU-এর পূর্ণরূপ Central Processing Unit। এটি কম্পিউটারের গুরুত্বপূর্ণ প্রক্রিয়াকরণ অংশ।"
+    explanation: "CPU-এর পূর্ণরূপ Central Processing Unit।"
   }
 ];
 
-// DOM Elements
+
+// =====================================
+// LOCAL STORAGE
+// =====================================
+
+const QUESTIONS_KEY = "myQuizQuestionsV1";
+const BEST_SCORE_KEY = "quizBestScore";
+
+let questions = loadQuestions();
+
+function loadQuestions() {
+  try {
+    const saved = localStorage.getItem(QUESTIONS_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
+    }
+  } catch (error) {
+    console.error("Question loading error:", error);
+  }
+
+  localStorage.setItem(
+    QUESTIONS_KEY,
+    JSON.stringify(defaultQuestions)
+  );
+
+  return [...defaultQuestions];
+}
+
+function saveQuestions() {
+  try {
+    localStorage.setItem(
+      QUESTIONS_KEY,
+      JSON.stringify(questions)
+    );
+
+    return true;
+  } catch (error) {
+    alert("প্রশ্ন সংরক্ষণ করা যায়নি। ফোনের স্টোরেজ পরীক্ষা করুন।");
+    return false;
+  }
+}
+
+
+// =====================================
+// DOM ELEMENTS
+// =====================================
+
 const screens = document.querySelectorAll(".screen");
 
 const startBtn = document.getElementById("start-btn");
 const nextBtn = document.getElementById("next-btn");
 const restartBtn = document.getElementById("restart-btn");
 const reviewBtn = document.getElementById("review-btn");
+
 const reviewHomeBtn = document.getElementById("review-home-btn");
+const manageBtn = document.getElementById("manage-btn");
+const manageHomeBtn = document.getElementById("manage-home-btn");
+
+const questionForm = document.getElementById("question-form");
+const cancelEditBtn = document.getElementById("cancel-edit-btn");
 
 const questionText = document.getElementById("question-text");
-const category = document.getElementById("category");
+const categoryDisplay = document.getElementById("category");
 const optionsContainer = document.getElementById("options-container");
 
 const timerDisplay = document.getElementById("timer");
@@ -150,8 +211,30 @@ const questionNumber = document.getElementById("question-number");
 const progressPercent = document.getElementById("progress-percent");
 const feedback = document.getElementById("feedback");
 
-const totalQuestions = questions.length;
+const quizCategory = document.getElementById("quiz-category");
+
+const editQuestionId = document.getElementById("edit-question-id");
+const newCategory = document.getElementById("new-category");
+const newQuestion = document.getElementById("new-question");
+
+const optionInputs = [
+  document.getElementById("option-0"),
+  document.getElementById("option-1"),
+  document.getElementById("option-2"),
+  document.getElementById("option-3")
+];
+
+const correctAnswer = document.getElementById("correct-answer");
+const newExplanation = document.getElementById("new-explanation");
+
+const manageQuestionList = document.getElementById("manage-question-list");
+
 const TIME_LIMIT = 20;
+
+
+// =====================================
+// QUIZ VARIABLES
+// =====================================
 
 let quizQuestions = [];
 let currentQuestion = 0;
@@ -161,43 +244,50 @@ let timerInterval = null;
 let selected = false;
 let userAnswers = [];
 
-// বাংলা সংখ্যা
+
+// =====================================
+// HELPER FUNCTIONS
+// =====================================
+
 function toBanglaNumber(number) {
-  const banglaDigits = "০১২৩৪৫৬৭৮৯";
+  const digits = "০১২৩৪৫৬৭৮৯";
 
   return String(number).replace(/[0-9]/g, digit => {
-    return banglaDigits[digit];
+    return digits[digit];
   });
 }
 
-// Show selected screen
 function showScreen(screenId) {
   screens.forEach(screen => {
     screen.classList.remove("active");
   });
 
-  document.getElementById(screenId).classList.add("active");
+  const target = document.getElementById(screenId);
+
+  if (target) {
+    target.classList.add("active");
+  }
 }
 
-// Shuffle questions
 function shuffleQuestions(array) {
   const shuffled = [...array];
 
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
 
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    [shuffled[i], shuffled[j]] = [
+      shuffled[j],
+      shuffled[i]
+    ];
   }
 
   return shuffled;
 }
 
-// Get best score
 function getBestScore() {
-  return Number(localStorage.getItem("quizBestScore")) || 0;
+  return Number(localStorage.getItem(BEST_SCORE_KEY)) || 0;
 }
 
-// Update best score display
 function updateBestScore() {
   const best = toBanglaNumber(getBestScore());
 
@@ -205,21 +295,99 @@ function updateBestScore() {
   document.getElementById("result-best").textContent = best;
 }
 
-// Start Quiz
+
+// =====================================
+// UPDATE HOME STATISTICS
+// =====================================
+
+function updateHomeStatistics() {
+  const categories = [
+    ...new Set(questions.map(q => q.category))
+  ];
+
+  document.getElementById("total-questions").textContent =
+    toBanglaNumber(questions.length);
+
+  document.getElementById("total-categories").textContent =
+    toBanglaNumber(categories.length);
+
+  updateCategorySelect();
+  updateBestScore();
+}
+
+function updateCategorySelect() {
+  const previousValue = quizCategory.value;
+
+  quizCategory.innerHTML = "";
+
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "সব ক্যাটাগরি";
+
+  quizCategory.appendChild(allOption);
+
+  const categories = [
+    ...new Set(questions.map(q => q.category))
+  ].sort();
+
+  categories.forEach(cat => {
+    const option = document.createElement("option");
+
+    option.value = cat;
+    option.textContent = cat;
+
+    quizCategory.appendChild(option);
+  });
+
+  if (
+    previousValue === "all" ||
+    categories.includes(previousValue)
+  ) {
+    quizCategory.value = previousValue;
+  } else {
+    quizCategory.value = "all";
+  }
+}
+
+
+// =====================================
+// START QUIZ
+// =====================================
+
 function startQuiz() {
   clearInterval(timerInterval);
 
-  quizQuestions = shuffleQuestions(questions);
+  const selectedCategory = quizCategory.value;
+
+  let filteredQuestions = questions;
+
+  if (selectedCategory !== "all") {
+    filteredQuestions = questions.filter(
+      q => q.category === selectedCategory
+    );
+  }
+
+  if (filteredQuestions.length === 0) {
+    alert("এই ক্যাটাগরিতে কোনো প্রশ্ন পাওয়া যায়নি।");
+    return;
+  }
+
+  quizQuestions = shuffleQuestions(filteredQuestions);
 
   currentQuestion = 0;
   score = 0;
   userAnswers = [];
 
   showScreen("quiz-screen");
+
   loadQuestion();
 }
 
-// Load Question
+
+// =====================================
+// LOAD QUESTION
+// =====================================
+
 function loadQuestion() {
   clearInterval(timerInterval);
 
@@ -227,17 +395,20 @@ function loadQuestion() {
   timeLeft = TIME_LIMIT;
 
   const question = quizQuestions[currentQuestion];
+  const total = quizQuestions.length;
 
   questionText.textContent = question.question;
-  category.textContent = question.category;
+  categoryDisplay.textContent = question.category;
 
   questionNumber.textContent =
-    `প্রশ্ন ${toBanglaNumber(currentQuestion + 1)} / ${toBanglaNumber(totalQuestions)}`;
+    `প্রশ্ন ${toBanglaNumber(currentQuestion + 1)} / ${toBanglaNumber(total)}`;
 
-  const progress = (currentQuestion / totalQuestions) * 100;
+  const progress = (currentQuestion / total) * 100;
 
   progressFill.style.width = `${progress}%`;
-  progressPercent.textContent = `${toBanglaNumber(Math.round(progress))}%`;
+
+  progressPercent.textContent =
+    `${toBanglaNumber(Math.round(progress))}%`;
 
   feedback.textContent = "";
   feedback.className = "feedback";
@@ -245,23 +416,28 @@ function loadQuestion() {
   nextBtn.disabled = true;
 
   nextBtn.textContent =
-    currentQuestion === totalQuestions - 1
-      ? "ফলাফল দেখুন →"
-      : "পরের প্রশ্ন →";
+    currentQuestion === total - 1
+      ? "ফলাফল দেখুন"
+      : "পরের প্রশ্ন";
 
   timerDisplay.textContent = toBanglaNumber(timeLeft);
-  document.querySelector(".timer").classList.remove("warning");
 
-  // Generate answer buttons
+  const timerBox = document.querySelector(".timer");
+
+  if (timerBox) {
+    timerBox.classList.remove("warning");
+  }
+
   optionsContainer.innerHTML = "";
 
   question.options.forEach((option, index) => {
     const button = document.createElement("button");
 
-    button.className = "option-btn";
+    button.className = "option";
 
     const letter = document.createElement("span");
     letter.className = "option-letter";
+
     letter.textContent = String.fromCharCode(65 + index);
 
     const optionText = document.createElement("span");
@@ -280,15 +456,25 @@ function loadQuestion() {
   startTimer();
 }
 
-// Timer
+
+// =====================================
+// TIMER
+// =====================================
+
 function startTimer() {
+  clearInterval(timerInterval);
+
   timerInterval = setInterval(() => {
     timeLeft--;
 
     timerDisplay.textContent = toBanglaNumber(timeLeft);
 
     if (timeLeft <= 5) {
-      document.querySelector(".timer").classList.add("warning");
+      const timerBox = document.querySelector(".timer");
+
+      if (timerBox) {
+        timerBox.classList.add("warning");
+      }
     }
 
     if (timeLeft <= 0) {
@@ -298,37 +484,45 @@ function startTimer() {
   }, 1000);
 }
 
-// Select Answer
+
+// =====================================
+// SELECT ANSWER
+// =====================================
+
 function selectAnswer(selectedIndex) {
   if (selected) return;
 
   selected = true;
+
   clearInterval(timerInterval);
 
   const question = quizQuestions[currentQuestion];
-  const buttons = optionsContainer.querySelectorAll(".option-btn");
+
+  const buttons = optionsContainer.querySelectorAll(".option");
 
   const isCorrect = selectedIndex === question.answer;
 
   if (isCorrect) {
     score++;
+
     feedback.textContent = "সঠিক উত্তর! খুব ভালো।";
-    feedback.classList.add("correct-text");
+    feedback.classList.add("show", "correct");
 
   } else if (selectedIndex === -1) {
+
     feedback.textContent =
       `সময় শেষ! সঠিক উত্তর: ${question.options[question.answer]}`;
 
-    feedback.classList.add("wrong-text");
+    feedback.classList.add("show", "wrong");
 
   } else {
+
     feedback.textContent =
       `ভুল উত্তর! সঠিক উত্তর: ${question.options[question.answer]}`;
 
-    feedback.classList.add("wrong-text");
+    feedback.classList.add("show", "wrong");
   }
 
-  // Save user answer
   userAnswers.push({
     question: question.question,
     category: question.category,
@@ -338,7 +532,6 @@ function selectAnswer(selectedIndex) {
     explanation: question.explanation
   });
 
-  // Show correct and incorrect answers
   buttons.forEach((button, index) => {
     button.disabled = true;
 
@@ -354,40 +547,51 @@ function selectAnswer(selectedIndex) {
   nextBtn.disabled = false;
 }
 
-// Next Question
+
+// =====================================
+// NEXT QUESTION
+// =====================================
+
 function nextQuestion() {
   if (!selected) return;
 
   currentQuestion++;
 
-  if (currentQuestion < totalQuestions) {
+  if (currentQuestion < quizQuestions.length) {
     loadQuestion();
   } else {
     showResult();
   }
 }
 
-// Show Result
+
+// =====================================
+// SHOW RESULT
+// =====================================
+
 function showResult() {
   clearInterval(timerInterval);
 
   showScreen("result-screen");
 
-  const wrong = totalQuestions - score;
-  const percentage = Math.round((score / totalQuestions) * 100);
+  const total = quizQuestions.length;
+  const wrong = total - score;
+
+  const percentage = Math.round((score / total) * 100);
 
   let best = getBestScore();
 
   if (score > best) {
     best = score;
-    localStorage.setItem("quizBestScore", best);
+
+    localStorage.setItem(BEST_SCORE_KEY, best);
   }
 
   document.getElementById("final-score").textContent =
     toBanglaNumber(score);
 
   document.getElementById("score-total").textContent =
-    `/ ${toBanglaNumber(totalQuestions)}`;
+    `/ ${toBanglaNumber(total)}`;
 
   document.getElementById("correct-count").textContent =
     toBanglaNumber(score);
@@ -402,7 +606,8 @@ function showResult() {
     toBanglaNumber(best);
 
   document.getElementById("result-icon").textContent =
-    percentage >= 80 ? "★" : percentage >= 50 ? "✓" : "↻";
+    percentage >= 80 ? "★" :
+    percentage >= 50 ? "✓" : "↻";
 
   document.getElementById("result-title").textContent =
     percentage >= 80 ? "অসাধারণ!" :
@@ -410,17 +615,23 @@ function showResult() {
     "আরও অনুশীলন করুন!";
 
   document.getElementById("result-message").textContent =
-    percentage >= 80 ? "চমৎকার ফলাফল! এভাবেই এগিয়ে যান।" :
-    percentage >= 50 ? "ভালো চেষ্টা! আপনি ধীরে ধীরে উন্নতি করছেন।" :
-    "হাল ছাড়বেন না। শিখুন এবং আবার চেষ্টা করুন।";
-
-  updateBestScore();
+    percentage >= 80
+      ? "চমৎকার ফলাফল! এভাবেই এগিয়ে যান।"
+      : percentage >= 50
+        ? "ভালো চেষ্টা! আপনি ধীরে ধীরে উন্নতি করছেন।"
+        : "হাল ছাড়বেন না। শিখুন এবং আবার চেষ্টা করুন।";
 
   progressFill.style.width = "100%";
   progressPercent.textContent = "১০০%";
+
+  updateBestScore();
 }
 
-// Review Answers
+
+// =====================================
+// REVIEW ANSWERS
+// =====================================
+
 function showReview() {
   clearInterval(timerInterval);
 
@@ -434,46 +645,289 @@ function showReview() {
     const isCorrect =
       item.selectedAnswer === item.correctAnswer;
 
-    const userAnswer =
+    const reviewItem = document.createElement("div");
+    reviewItem.className = "review-item";
+
+    const status = document.createElement("div");
+    status.className = isCorrect
+      ? "review-answer review-correct"
+      : "review-answer review-wrong";
+
+    status.textContent = isCorrect ? "সঠিক উত্তর" : "ভুল উত্তর";
+
+    const title = document.createElement("h3");
+    title.className = "review-question";
+    title.textContent =
+      `${toBanglaNumber(index + 1)}. ${item.question}`;
+
+    const userAnswer = document.createElement("p");
+    userAnswer.className = "review-answer";
+
+    const selectedText =
       item.selectedAnswer === -1
         ? "সময় শেষ"
         : item.options[item.selectedAnswer];
 
-    const reviewItem = document.createElement("div");
+    userAnswer.textContent = `আপনার উত্তর: ${selectedText}`;
 
-    reviewItem.className = "review-item";
+    if (!isCorrect) {
+      userAnswer.classList.add("review-wrong");
+    }
 
-    const userClass = isCorrect ? "correct-answer" : "wrong-answer";
+    const correctAnswerText = document.createElement("p");
+    correctAnswerText.className =
+      "review-answer review-correct";
 
-    reviewItem.innerHTML = `
-      <span class="review-status" style="color: ${
-        isCorrect ? "#24c78b" : "#f06464"
-      }">
-        ${isCorrect ? "সঠিক উত্তর" : "ভুল উত্তর"}
-      </span>
+    correctAnswerText.textContent =
+      `সঠিক উত্তর: ${item.options[item.correctAnswer]}`;
 
-      <h3>${toBanglaNumber(index + 1)}. ${item.question}</h3>
+    const explanation = document.createElement("p");
+    explanation.className = "review-explanation";
 
-      <p>
-        আপনার উত্তর:
-        <span class="${userClass}">${userAnswer}</span>
-      </p>
+    explanation.textContent =
+      `ব্যাখ্যা: ${item.explanation || "কোনো ব্যাখ্যা দেওয়া হয়নি।"}`;
 
-      <p>
-        সঠিক উত্তর:
-        <span class="correct-answer">
-          ${item.options[item.correctAnswer]}
-        </span>
-      </p>
-
-      <p>ব্যাখ্যা: ${item.explanation}</p>
-    `;
+    reviewItem.appendChild(status);
+    reviewItem.appendChild(title);
+    reviewItem.appendChild(userAnswer);
+    reviewItem.appendChild(correctAnswerText);
+    reviewItem.appendChild(explanation);
 
     reviewList.appendChild(reviewItem);
   });
 }
 
-// Event Listeners
+
+// =====================================
+// QUESTION MANAGEMENT
+// =====================================
+
+function openQuestionManager() {
+  clearInterval(timerInterval);
+
+  resetQuestionForm();
+
+  renderManageQuestions();
+
+  showScreen("manage-screen");
+}
+
+
+// RESET FORM
+
+function resetQuestionForm() {
+  questionForm.reset();
+
+  editQuestionId.value = "";
+
+  document.getElementById("save-question-btn").textContent =
+    "প্রশ্ন সংরক্ষণ করুন";
+
+  cancelEditBtn.style.display = "none";
+}
+
+
+// SAVE QUESTION
+
+function saveQuestion(event) {
+  event.preventDefault();
+
+  const categoryValue = newCategory.value.trim();
+  const questionValue = newQuestion.value.trim();
+
+  const optionValues = optionInputs.map(input =>
+    input.value.trim()
+  );
+
+  const answerValue = Number(correctAnswer.value);
+
+  const explanationValue = newExplanation.value.trim();
+
+  if (
+    !categoryValue ||
+    !questionValue ||
+    optionValues.some(option => !option)
+  ) {
+    alert("সব প্রয়োজনীয় ঘর পূরণ করুন।");
+    return;
+  }
+
+  if (
+    !Number.isInteger(answerValue) ||
+    answerValue < 0 ||
+    answerValue > 3
+  ) {
+    alert("সঠিক উত্তর নির্বাচন করুন।");
+    return;
+  }
+
+  const questionData = {
+    category: categoryValue,
+    question: questionValue,
+    options: optionValues,
+    answer: answerValue,
+    explanation: explanationValue
+  };
+
+  const editingId = editQuestionId.value;
+
+  if (editingId !== "") {
+
+    const index = Number(editingId);
+
+    if (!Number.isInteger(index) || !questions[index]) {
+      alert("প্রশ্নটি খুঁজে পাওয়া যায়নি।");
+      return;
+    }
+
+    questions[index] = questionData;
+
+  } else {
+
+    questions.push(questionData);
+  }
+
+  if (!saveQuestions()) {
+    return;
+  }
+
+  resetQuestionForm();
+
+  updateHomeStatistics();
+
+  renderManageQuestions();
+
+  alert(
+    editingId !== ""
+      ? "প্রশ্ন সফলভাবে আপডেট হয়েছে।"
+      : "নতুন প্রশ্ন সফলভাবে সংরক্ষণ হয়েছে।"
+  );
+}
+
+
+// RENDER QUESTION LIST
+
+function renderManageQuestions() {
+  manageQuestionList.innerHTML = "";
+
+  document.getElementById("saved-question-count").textContent =
+    `মোট প্রশ্ন: ${toBanglaNumber(questions.length)}`;
+
+  if (questions.length === 0) {
+    const empty = document.createElement("p");
+
+    empty.className = "empty-message";
+    empty.textContent = "এখনো কোনো প্রশ্ন যোগ করা হয়নি।";
+
+    manageQuestionList.appendChild(empty);
+
+    return;
+  }
+
+  questions.forEach((question, index) => {
+    const item = document.createElement("div");
+    item.className = "manage-item";
+
+    const categoryText = document.createElement("div");
+    categoryText.className = "manage-category";
+    categoryText.textContent = question.category;
+
+    const title = document.createElement("div");
+    title.className = "manage-question";
+
+    title.textContent =
+      `${toBanglaNumber(index + 1)}. ${question.question}`;
+
+    const actions = document.createElement("div");
+    actions.className = "manage-actions";
+
+    const editButton = document.createElement("button");
+    editButton.className = "edit-btn";
+    editButton.textContent = "সম্পাদনা";
+
+    editButton.addEventListener("click", () => {
+      editQuestion(index);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-btn";
+    deleteButton.textContent = "ডিলিট";
+
+    deleteButton.addEventListener("click", () => {
+      deleteQuestion(index);
+    });
+
+    actions.appendChild(editButton);
+    actions.appendChild(deleteButton);
+
+    item.appendChild(categoryText);
+    item.appendChild(title);
+    item.appendChild(actions);
+
+    manageQuestionList.appendChild(item);
+  });
+}
+
+
+// EDIT QUESTION
+
+function editQuestion(index) {
+  const question = questions[index];
+
+  if (!question) return;
+
+  editQuestionId.value = index;
+
+  newCategory.value = question.category;
+  newQuestion.value = question.question;
+
+  optionInputs.forEach((input, optionIndex) => {
+    input.value = question.options[optionIndex] || "";
+  });
+
+  correctAnswer.value = String(question.answer);
+
+  newExplanation.value = question.explanation || "";
+
+  document.getElementById("save-question-btn").textContent =
+    "পরিবর্তন সংরক্ষণ করুন";
+
+  cancelEditBtn.style.display = "block";
+
+  questionForm.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+
+// DELETE QUESTION
+
+function deleteQuestion(index) {
+  const confirmed = confirm(
+    "আপনি কি এই প্রশ্নটি ডিলিট করতে চান?"
+  );
+
+  if (!confirmed) return;
+
+  questions.splice(index, 1);
+
+  if (!saveQuestions()) {
+    return;
+  }
+
+  resetQuestionForm();
+
+  updateHomeStatistics();
+
+  renderManageQuestions();
+}
+
+
+// =====================================
+// EVENT LISTENERS
+// =====================================
+
 startBtn.addEventListener("click", startQuiz);
 
 nextBtn.addEventListener("click", nextQuestion);
@@ -482,14 +936,33 @@ restartBtn.addEventListener("click", startQuiz);
 
 reviewBtn.addEventListener("click", showReview);
 
-reviewHomeBtn.addEventListener("click", () => {
-  clearInterval(timerInterval);
+manageBtn.addEventListener("click", openQuestionManager);
+
+questionForm.addEventListener("submit", saveQuestion);
+
+cancelEditBtn.addEventListener("click", resetQuestionForm);
+
+manageHomeBtn.addEventListener("click", () => {
+  resetQuestionForm();
+
   showScreen("welcome-screen");
-  updateBestScore();
+
+  updateHomeStatistics();
 });
 
-// Initial Setup
-document.getElementById("total-questions").textContent =
-  toBanglaNumber(totalQuestions);
+reviewHomeBtn.addEventListener("click", () => {
+  clearInterval(timerInterval);
+
+  showScreen("welcome-screen");
+
+  updateHomeStatistics();
+});
+
+
+// =====================================
+// INITIAL SETUP
+// =====================================
+
+updateHomeStatistics();
 
 updateBestScore();
